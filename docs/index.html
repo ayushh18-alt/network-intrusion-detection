@@ -1,69 +1,147 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flow Review — Network intrusion detection</title>
-<meta name="description" content="Explore a random forest trained on RT-IoT2022 and classify recorded network flows privately in your browser.">
-<meta property="og:title" content="Flow Review | Network intrusion detection">
-<meta property="og:description" content="Try a browser-based machine learning demo for IoT network flows.">
-<meta property="og:image" content="https://ayushh18-alt.github.io/network-intrusion-detection/desktop.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="review.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flow Review — Network flow analyzer</title>
+  <meta name="description" content="Inspect recorded IoT network flows with a random forest. Run a synthetic sample or analyze your CSV locally in the browser.">
+  <meta property="og:title" content="Flow Review — Network flow analyzer">
+  <meta property="og:description" content="Explore an interactive flow map and inspect individual predictions from a random forest trained on RT-IoT2022.">
+  <meta property="og:image" content="https://ayushh18-alt.github.io/network-intrusion-detection/preview.png">
+  <meta property="og:image:alt" content="Flow Review workspace with an interactive map of ten synthetic network flows">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg">
+  <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="review.js"></script>
 </head>
 <body>
-<header><div class="wrap row">
-<a class="brand" href="#overview"><img src="icon.svg" alt="" width="36">Flow Review</a>
-<nav><a href="#overview">Overview</a><a href="#analyze">Analyze CSV</a><a href="#performance">Performance</a><a href="#about">About</a></nav>
-<a class="button repo" href="https://github.com/ayushh18-alt/network-intrusion-detection">GitHub ↗</a>
-</div></header>
+<header>
+  <div class="wrap row">
+    <a class="brand" href="#overview"><img src="icon.svg" width="36" height="36" alt="">Flow Review</a>
+    <nav aria-label="Main">
+      <a href="#overview">Overview</a>
+      <a href="#analyze">Workspace</a>
+      <a href="#performance">Performance</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="repo" href="https://github.com/ayushh18-alt/network-intrusion-detection"><i data-icon="github"></i>GitHub <i data-icon="external"></i></a>
+  </div>
+</header>
 <main class="wrap">
-<p id="status" role="status">Loading evaluation and model…</p>
-<section id="overview">
-<div class="hero">
-<canvas aria-hidden="true"></canvas>
-<div class="intro">
-<div class="tag">IoT security · Machine learning</div>
-<h1>Network intrusion<br>detection</h1>
-<p>Identify suspicious patterns in recorded network flows with a random forest trained on RT-IoT2022.</p>
-<div class="actions"><button id="try">Try sample demo <span>→</span></button><a class="button" href="#performance">View model results</a></div>
-</div></div>
-</section>
-<section id="analyze" hidden>
-<h1>Analyze flows</h1>
-<p>Choose a CSV or run the synthetic sample. Files stay in this browser.</p>
-<div class="panel">
-<div class="actions"><button id="choose">Upload CSV ↑</button><input type="file" hidden accept=".csv" id="file"><button id="sample" class="secondary">Run sample</button><a href="sample.csv" download>Download sample CSV ↓</a></div>
-<p>UTF-8 CSV up to 5 MB and 50,000 flows. Use the six RT-IoT2022 measurements below. Extra columns are ignored.</p>
-<div id="fields"></div>
-<p id="error" role="alert"></p></div>
-<div id="output" class="panel" hidden>
-<h2 id="source"></h2><p id="summary" aria-live="polite"></p>
-<div class="actions"><select id="filter" aria-label="Filter predictions"><option>All predictions</option><option>Suspicious</option><option>Normal</option></select><button id="download" class="secondary">Download filtered CSV ↓</button></div>
-<div class="scroll"><table><thead><tr><th>Row</th><th>Prediction</th><th>Duration</th><th>Forward</th><th>Backward</th><th>SYN</th><th>RST</th><th>Max bytes</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="actions"><button id="prev" class="secondary">Previous</button><span id="page"></span><button id="next" class="secondary">Next</button></div>
-</div></section>
-<section id="performance" hidden><h1>Model performance</h1><p>Validation F1 selected the random forest. The figures below use the separate test set with suspicious flows as the positive class.</p></section>
-<section id="evaluation">
-<div class="row"><h2>Test set overview</h2><span class="badge">RT-IoT2022 · Held-out data</span></div>
-<div id="metrics"></div>
-<div class="split">
-<article class="panel"><h2>Confusion matrix</h2><p>Actual labels by predicted class</p><div id="matrix"></div><p id="errors"></p></article>
-<article class="panel"><h2>Feature importance</h2><p>Share of impurity reduction across the forest</p><div id="importance"></div></article>
-</div>
-<div class="panel"><h2>Model comparison</h2><div class="scroll"><table><thead><tr><th>Classifier</th><th>Precision</th><th>Recall</th><th>F1 score</th><th>False alarms</th><th>Missed attacks</th></tr></thead><tbody id="comparison"></tbody></table></div>
-<p>Precision measures how many alerts were correct. Recall measures how many labeled attacks were caught. F1 balances the two. Attacks dominate this test set, so a high accuracy can hide frequent false alarms on normal traffic.</p></div>
-</section>
-<section id="about" hidden><h1>About Flow Review</h1></section>
-<section id="method">
-<h2>How it works</h2>
-<div class="steps"><div>Upload CSV<small>Choose recorded flows or the built-in sample.</small></div><div>Check measurements<small>Validate six fields and put them in model order.</small></div><div>Predict<small>Average attack probabilities from 48 trees.</small></div><div>Review results<small>Filter predictions and export matching rows.</small></div></div>
-<article class="panel"><h2>Training and limitations</h2>
-<p>B. S. Sharmila and Rohini Nagapadma’s <a href="https://doi.org/10.24432/C5P338">RT-IoT2022</a> contains 123,117 labeled IoT flows, available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Three device activities count as normal. The remaining attack scenarios count as suspicious.</p>
-<p>Unique measurement vectors were split 60/20/20 for training, validation and testing. Related flows from the same lab can still overlap across splits. Performance on other networks is unknown. Feature importance describes the fitted model as a whole and cannot explain a single alert.</p>
-<p>This educational project classifies completed records. It has no live packet capture, attack attribution or traffic blocking.</p></article>
-</section>
-<footer>Flow Review · Educational portfolio project</footer>
-</main></body></html>
+  <p id="status" role="status">Loading the random forest and sample…</p>
+  <section id="overview">
+    <div class="hero">
+      <div class="intro">
+        <div class="eyebrow"><i data-icon="shield"></i> IoT intrusion detection</div>
+        <h1>Network flow<br>analyzer</h1>
+        <p>Find suspicious patterns in recorded IoT traffic with a machine learning model that runs in your browser.</p>
+        <div class="actions">
+          <button class="primary" id="try" disabled>Try the interactive demo <i data-icon="arrow"></i></button>
+          <button data-upload disabled><i data-icon="upload"></i>Upload CSV</button>
+        </div>
+        <div class="note"><i data-icon="lock"></i> Your data stays on your device.</div>
+      </div>
+      <article class="panel preview" aria-label="Interactive sample analysis">
+        <div class="row panelhead"><h2><i data-icon="branch"></i>Flow map</h2><span class="chip">Synthetic sample</span></div>
+        <div id="map"></div>
+        <div class="readout">
+          <div id="map-detail" aria-live="polite"></div>
+          <div class="arrows">
+            <button id="back" aria-label="Previous sample flow" disabled><i data-icon="left"></i></button>
+            <button id="forward" aria-label="Next sample flow" disabled><i data-icon="right"></i></button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <section class="workflow">
+      <div class="row"><h2>How it works</h2><a href="#performance">Model performance <i data-icon="arrow"></i></a></div>
+      <div class="steps">
+        <article><i data-icon="file"></i><h3>Choose your flows</h3><p>Try ten synthetic records or load a CSV with the six required measurements.</p></article>
+        <article><i data-icon="cpu"></i><h3>Classify each record</h3><p>After input checks, a random forest uses 48 decision trees to predict normal or suspicious traffic.</p></article>
+        <article><i data-icon="inspect"></i><h3>Inspect the results</h3><p>Filter the predictions, check packet counts and flags for any flow, then export your selection.</p></article>
+      </div>
+    </section>
+  </section>
+  <section id="analyze" hidden>
+    <div class="pagehead row">
+      <div><h1>Flow workspace</h1><p id="source" role="status"></p></div>
+      <div class="actions">
+        <button id="sample" disabled><i data-icon="play"></i><span>Run sample</span></button>
+        <button class="primary" data-upload disabled><i data-icon="upload"></i>Upload CSV</button>
+        <input type="file" hidden accept=".csv" id="file">
+      </div>
+    </div>
+    <details id="format">
+      <summary>CSV requirements</summary>
+      <p>Use UTF-8, one flow per line, up to 5 MB and 50,000 rows. Match the RT-IoT2022 definitions. Use nonnegative numbers and whole counts and bytes. Extra columns are ignored.</p>
+      <div id="fields"></div>
+      <a href="sample.csv" download><i data-icon="download"></i>Download sample CSV</a>
+    </details>
+    <p id="error" role="alert"></p>
+    <div id="output" hidden>
+      <article class="panel summary" id="summary" aria-live="polite"></article>
+      <div class="bench">
+        <article class="panel records">
+          <div class="row panelhead">
+            <h2>Flow records</h2>
+            <button id="download"><i data-icon="download"></i>Export CSV</button>
+          </div>
+          <div id="filter" role="group" aria-label="Filter predictions">
+            <button aria-pressed="true">All</button><button aria-pressed="false">Suspicious</button><button aria-pressed="false">Normal</button>
+          </div>
+          <table aria-label="Select a flow to inspect">
+            <thead><tr><th>Flow</th><th>Prediction</th><th>Duration</th><th>Packets</th><th>Max bytes</th><th aria-label="Inspect"></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="empty" hidden>No matching flows. Select All to see the full batch.</p>
+          <div class="row pagination">
+            <span id="page" role="status"></span>
+            <div class="arrows" id="pages">
+              <button id="prev" aria-label="Previous page"><i data-icon="left"></i></button>
+              <button id="next" aria-label="Next page"><i data-icon="right"></i></button>
+            </div>
+          </div>
+        </article>
+        <aside id="inspector" class="panel" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+  <section id="performance" hidden>
+    <div class="pagehead"><h1>Model performance</h1><p>Random forest on held-out RT-IoT2022 flows. All three scores treat suspicious traffic as the positive class.</p></div>
+    <div id="metrics" class="panel"></div>
+    <div class="split">
+      <article class="panel"><h2>Confusion matrix</h2><div id="matrix"></div><p id="errors"></p></article>
+      <article class="panel"><h2>Test set imbalance</h2><div id="balance"></div>
+        <p>Attacks dominate this test set. Even a model that flags every flow would have high accuracy while raising a false alarm for every normal flow.</p>
+        <p>Related flows can come from the same lab capture. <strong>Performance on other networks is unknown.</strong></p>
+      </article>
+    </div>
+    <article class="panel"><h2>Model comparison</h2>
+      <p>The random forest earned the higher validation F1. Here’s how both models performed on the separate test set.</p>
+      <table id="comparison"></table>
+    </article>
+    <article class="panel"><h2>Feature importance</h2>
+      <p>Each percentage shows the feature’s share of the total impurity reduction in the forest. It describes the model overall and cannot explain an individual alert.</p>
+      <div id="importance"></div>
+    </article>
+  </section>
+  <section id="about" hidden>
+    <div class="pagehead"><h1>About Flow Review</h1><p>An educational project for exploring how machine learning classifies recorded IoT network traffic.</p></div>
+    <article class="panel">
+      <h2>Dataset and training</h2>
+      <p>B. S. Sharmila and Rohini Nagapadma’s <a href="https://doi.org/10.24432/C5P338">RT-IoT2022</a> contains 123,117 labeled IoT flows, available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The project groups Thing_Speak, MQTT_Publish and Wipro_bulb as normal and the attack scenarios as suspicious.</p>
+      <p>Identical sets of six measurements stay together. The training script splits unique sets approximately 60/20/20 for training, validation and testing. Validation F1 selects between logistic regression and a random forest.</p>
+      <a href="#performance">Explore model performance <i data-icon="arrow"></i></a>
+    </article>
+    <article class="panel">
+      <h2>What a prediction means</h2>
+      <p>The browser checks the six inputs, puts them in training order and averages the suspicious-class probabilities from 48 trees. An average above 0.5 yields a suspicious prediction. The label alone cannot confirm an attack.</p>
+      <p>The sample is synthetic. Uploaded files stay in browser memory. Flow Review has no live monitoring, attack attribution or blocking functionality. Performance on independent networks is unknown.</p>
+      <a href="#analyze">Open workspace <i data-icon="arrow"></i></a>
+    </article>
+  </section>
+</main>
+<footer class="wrap row"><span>Flow Review · Educational project</span><a href="https://doi.org/10.24432/C5P338">RT-IoT2022 dataset <i data-icon="external"></i></a></footer>
+</body>
+</html>

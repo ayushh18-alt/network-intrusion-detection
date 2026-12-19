@@ -1,10 +1,20 @@
 # Flow Review — Network Intrusion Detection Using Machine Learning
 
-[Open the public demo](https://ayushh18-alt.github.io/network-intrusion-detection/) · [Mobile screenshot](docs/mobile.png) · [Sample CSV](docs/sample.csv)
+[Open Flow Review](https://ayushh18-alt.github.io/network-intrusion-detection/) · [Try the workspace](https://ayushh18-alt.github.io/network-intrusion-detection/#analyze) · [View performance](https://ayushh18-alt.github.io/network-intrusion-detection/#performance)
 
-Flow Review classifies recorded IoT network flows in the browser. Try the ten synthetic records, filter suspicious predictions, and download the matching rows. The performance view uses the held-out benchmark independently of your file.
+Flow Review is an educational workspace for inspecting recorded IoT traffic in your browser. Step through ten synthetic records on the flow map, then open the workspace to examine the random forest’s predictions.
 
-![Flow Review desktop dashboard showing the held-out evaluation and feature importance](docs/desktop.png)
+![Interactive sample map on the desktop homepage](docs/desktop.png)
+
+## Review a batch
+
+Choose **Try the interactive demo** or **Upload CSV**. The chart summarizes the entire batch. Filter the table by prediction, select a record to inspect all six model inputs and packet direction, and use **Export CSV** to save every matching row across all pages.
+
+![Desktop workspace showing the synthetic sample and the six inputs for flow 04](docs/desktop-analysis.png)
+
+On smaller screens, tap a row to expand its details in place. The performance page always shows the separate test set.
+
+[Mobile homepage](docs/mobile.png) · [Mobile row details](docs/mobile-analysis.png) · [Performance screenshot](docs/performance.png) · [Sample CSV](docs/sample.csv)
 
 ## Architecture
 
@@ -18,7 +28,7 @@ The Python training script produces model.joblib and results.json. The exporter 
 python3 -m http.server 8742 --bind 127.0.0.1 --directory docs
 ```
 
-Open http://127.0.0.1:8742 and select **Try sample demo**. The synthetic sample yields five normal and five suspicious predictions. For your own data use **Analyze CSV**. Keep the sample column names, with nonnegative numeric values and whole numbers for all fields except duration.
+Open http://127.0.0.1:8742 and select **Try the interactive demo**. The synthetic sample yields five normal and five suspicious predictions. For your own data use **Upload CSV**. Keep the sample column names, with nonnegative numeric values and whole numbers for all fields except duration.
 
 ## Python setup and optional Streamlit interface
 
@@ -32,6 +42,19 @@ streamlit run app.py
 ```
 
 Open the local address printed by Streamlit. On **Classify flows**, download the synthetic sample and upload it again to demonstrate inference. Each row needs the six numeric columns in sample.csv. These represent flow duration in the source convention, forward and backward packet totals, SYN and RST flag counts and maximum packet payload in bytes. Predictions depend on using the same definitions as the source flow extractor.
+
+## Browser regression checks
+
+With the local site running, use the Python environment above in a second terminal. The optional Playwright checks cover navigation, sample results, row inspection, filtering, pagination, downloads, uploads and invalid input on desktop and mobile layouts.
+
+```sh
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+python check_workspace.py
+python check_workspace.py https://ayushh18-alt.github.io/network-intrusion-detection/
+```
+
+To use an existing Chromium browser, set FLOW_BROWSER to its executable path and skip the browser download.
 
 ## Data and experiment
 
@@ -51,7 +74,7 @@ Precision measures how often flagged flows carry an attack label. Recall measure
 
 ## Dependencies
 
-Dependencies install separately from PyPI. NumPy, pandas, scikit-learn and joblib use BSD-family licenses. Streamlit uses Apache-2.0. Refer to each installed distribution for its license and bundled notices.
+The website bundles [Inter](docs/inter-license.txt) under the SIL Open Font License 1.1. Python dependencies install separately from PyPI. NumPy, pandas, scikit-learn and joblib use BSD-family licenses. Streamlit uses Apache-2.0. Refer to each installed distribution for its license and bundled notices.
 
 ## Reproduced test results
 
@@ -60,4 +83,4 @@ Dependencies install separately from PyPI. NumPy, pandas, scikit-learn and jobli
 | Logistic regression | 0.9602 | 0.9826 | 0.9713 | 1560 | 1017 | 434 | 24538 |
 | Random forest | 0.9940 | 0.9986 | 0.9963 | 2427 | 150 | 34 | 24938 |
 
-Validation selected **Random forest**. See [interview questions and résumé bullets](PORTFOLIO.md).
+The test set contains 24,972 attack records and 2,577 normal records. The selected random forest flagged 150 of the normal records (5.82%) and missed 34 attacks. See [interview questions and résumé bullets](PORTFOLIO.md).
