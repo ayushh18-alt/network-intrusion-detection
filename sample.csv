@@ -1,0 +1,4 @@
+flow_duration,fwd_pkts_tot,bwd_pkts_tot,flow_SYN_flag_count,flow_RST_flag_count,flow_pkts_payload.max
+0.003,4,2,1,0,128
+0,1,0,1,0,0
+1.25,12,8,2,0,512
