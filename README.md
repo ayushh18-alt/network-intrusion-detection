@@ -1,10 +1,26 @@
-# Network Intrusion Detection Using Machine Learning
+# Flow Review — Network Intrusion Detection Using Machine Learning
 
-**Flow Review** is a local Streamlit application for classifying completed IoT flows. Explore two classifiers on a held-out test set, inspect false alarms and missed attacks, or upload a CSV for batch inference.
+[Open the public demo](https://ayushh18-alt.github.io/network-intrusion-detection/) · [Mobile screenshot](docs/mobile.png) · [Sample CSV](docs/sample.csv)
 
-![Held-out evaluation dashboard](dashboard.png)
+Flow Review classifies recorded IoT network flows in the browser. Try the ten synthetic records, filter suspicious predictions, and download the matching rows. The performance view uses the held-out benchmark independently of your file.
 
-## Run on macOS
+![Flow Review desktop dashboard showing the held-out evaluation and feature importance](docs/desktop.png)
+
+## Architecture
+
+GitHub Pages serves only the static files under docs/. The browser reads a UTF-8 CSV (5 MB, 50,000 flows maximum, one record per line), validates six measurements, converts them to float32 for tree comparisons and averages suspicious-class leaf probabilities across 48 trees. Values above 0.5 are suspicious. Filtering and export run locally. Uploaded records stay on the device.
+
+The Python training script produces model.joblib and results.json. The exporter copies the evaluation and sample and translates the fitted forest into numeric nodes in forest.json. Browser predictions matched Python on all 123,117 source records during conversion testing. This measures implementation agreement. Only the held-out subset measures test performance.
+
+## Run the public interface locally
+
+```sh
+python3 -m http.server 8742 --bind 127.0.0.1 --directory docs
+```
+
+Open http://127.0.0.1:8742 and select **Try sample demo**. The synthetic sample yields five normal and five suspicious predictions. For your own data use **Analyze CSV**. Keep the sample column names, with nonnegative numeric values and whole numbers for all fields except duration.
+
+## Python setup and optional Streamlit interface
 
 From the project folder, with Python 3.12 installed:
 
@@ -23,6 +39,7 @@ B. S. Sharmila and Rohini Nagapadma’s [RT-IoT2022 dataset](https://doi.org/10.
 
 ```sh
 python train.py
+python export_web.py
 python -m unittest -v
 ```
 

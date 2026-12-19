@@ -11,7 +11,7 @@ class FlowTests(unittest.TestCase):
     def test_reordered_columns(self):
         x = features(self.rows[self.rows.columns[::-1]])
         self.assertEqual(list(x), list(self.rows))
-        self.assertEqual(len(joblib.load("model.joblib").predict(x)), 3)
+        self.assertEqual(len(joblib.load("model.joblib").predict(x)), len(self.rows))
 
     def test_missing_column(self):
         with self.assertRaisesRegex(ValueError, "Missing columns"):
